@@ -12,11 +12,11 @@ from yjcli.services import scaffold
 
 
 def init_cmd(
-    platform: Optional[list[str]] = typer.Option(
+    type_: Optional[list[str]] = typer.Option(
         None,
-        "--platform",
-        "-p",
-        help="Platform to create (repeatable). Interactive if omitted.",
+        "--type",
+        "-t",
+        help="Platform type to create (repeatable). Interactive if omitted.",
     ),
     all_platforms: bool = typer.Option(
         False,
@@ -39,14 +39,14 @@ def init_cmd(
     ),
 ) -> None:
     """Bootstrap root templates, agent wiring, and selected platforms."""
-    if all_platforms and platform:
-        typer.echo("error: use either --all or --platform, not both", err=True)
+    if all_platforms and type_:
+        typer.echo("error: use either --all or --type, not both", err=True)
         raise typer.Exit(code=1)
-    if platform:
-        unknown = [p for p in platform if p not in PLATFORMS]
+    if type_:
+        unknown = [p for p in type_ if p not in PLATFORMS]
         if unknown:
             typer.echo(
-                f"error: unknown platform(s): {', '.join(unknown)}",
+                f"error: unknown platform type(s): {', '.join(unknown)}",
                 err=True,
             )
             typer.echo(f"known: {', '.join(PLATFORMS)}", err=True)
@@ -54,7 +54,8 @@ def init_cmd(
 
     scaffold.bootstrap(
         path,
-        platforms=platform,
+        platforms=type_,
+
         all_platforms=all_platforms,
         force=force,
         mode="init",
