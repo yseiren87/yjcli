@@ -120,8 +120,12 @@ Root `make` targets (when installed) are listed in the Repository layout table a
 
 ## 11. Git / PR
 
-- Branch naming: `<pattern>`
-- Commit message style: `<style>`
+- Branch naming: none. Work and commit directly on `main`.
+- Commit message style: Conventional Commits in English, `type: summary` or `type(scope): summary` (`feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `build`, `chore`); optional bullet body.
+- Push only when the user asks. Never force-push or rewrite pushed history without explicit approval.
+- Scripts never change versions, commit, tag or push.
+- Versions: before a release, raise the version of every changed service by hand. Files: `<version files>`.
+- Release: build → commit the work together with its version change (one commit, no separate release commit) → deploy → add the annotated tag `Release-<YYYYMMDD>-<NNN>` on that commit (release date; `NNN` counts that day's releases from `001`; message: the released versions). Push the branch and the tag together: `git push origin main refs/tags/Release-<YYYYMMDD>-<NNN>`.
 - PR checklist: `<items>`
 
 ---
