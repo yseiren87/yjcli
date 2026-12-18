@@ -8,9 +8,23 @@
 
 ## Commits, pushes and versions
 
-- Commits, tags and pushes are done by the user with `./release.sh`. Do not commit or push unless the user explicitly asks.
-- Do not change the package version (`pyproject.toml`, `uv version`) either — `./release.sh` bumps it. If a change needs a new minimum version (e.g. `MIN_SUPPORTED`), say so in the report instead.
+- Work and commit directly on `main`. Commit, release, tag and push only when the user asks; never force-push or rewrite pushed history without explicit approval.
+- Commit message style: Conventional Commits in English, `type: summary` or `type(scope): summary` (`feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `build`, `chore`); optional bullet body.
+- Outside a release, do not change the package version (`pyproject.toml`) or `MIN_SUPPORTED`; if a change needs a new minimum version, say so in the report.
+- Releases follow "Releasing" below. Scripts never change the version, commit, tag or push.
 - After finishing a change, do **not** suggest committing, ask whether to commit, or end with "commit when ready"-style notes. Just report what changed and how it was verified.
+
+## Releasing
+
+Only when the user asks. `pyproject.toml`'s version always equals the last release published to PyPI.
+
+1. Version: pick the next one from the changes since the last `Release-*` tag (`git log <last tag>..HEAD`): `major` for changes that break existing repositories or need a new `MIN_SUPPORTED`, `minor` for new commands, platforms, plugins or skills, `fix` for everything else. Say which and why in the report. Write it with `uv version <x.y.z> --no-sync`, raise `MIN_SUPPORTED` in `repo.py` too when needed, and reinstall the global command (`uv tool install --force --editable .`).
+2. Commit the work together with the version change: one commit, no separate release commit.
+3. Publish: `./release.sh` (checks, unit tests + e2e, build, PyPI dry-run, publish; it asks nothing). It refuses a dirty tree, a branch other than `main`, a `main` behind `origin`, and a version that is not newer than PyPI's or already published. If it fails, fix the cause in a new commit and run it again; tag only after the publish succeeded.
+4. Tag the published commit (`HEAD`): `git tag -a Release-<YYYYMMDD>-<NNN> -m "yjcli <x.y.z>"` (release date; `NNN` counts that day's releases from `001`: `git tag -l "Release-$(date +%Y%m%d)-*"` shows the ones already made).
+5. Push the branch and the tag together: `git push origin main refs/tags/Release-<YYYYMMDD>-<NNN>`.
+
+The token goes in `.env.release` (git-ignored): `UV_PUBLISH_TOKEN=pypi-...`. Tags before 0.6.4 were renamed from `release/<x.y.z>` to `Release-<date>-<NNN>` (the message keeps the version: `git tag -n1 'Release-*'`).
 
 ## Project
 

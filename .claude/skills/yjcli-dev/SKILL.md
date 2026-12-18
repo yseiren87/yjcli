@@ -94,4 +94,4 @@ Rules that hold everywhere:
 - Typer 0.27 vendors click: no `import click`.
 - `Plan.changes` order matters: removals first, then writes; the manifest is applied last.
 - Env files: `local-dev` / `production` are fixed (`catalog.FIXED_ENVS`); added environments come from disk (`repo.added_environments`), so deleting them by hand removes them from the manifest on the next run.
-- Do not bump the package version or `MIN_SUPPORTED`; `release.sh` does. Report when a change needs a new minimum.
+- Do not change the package version or `MIN_SUPPORTED` outside a release (CLAUDE.md, "Commits, pushes and versions"). Report when a change needs a new minimum.

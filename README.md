@@ -204,13 +204,12 @@ brew install powershell                        # optional: enables the make.ps1 
 ## Releasing (maintainers)
 
 ```bash
-./release.sh                  # bump → tests → build + PyPI dry-run → commit/tag/push → publish
-./release.sh --publish-only   # publish an already pushed release/X.Y.Z tag
+uv version <x.y.z> --no-sync  # raise the version, then commit the work together with it
+./release.sh                  # checks → unit tests + e2e → build + PyPI dry-run → publish
 ```
 
-Every step waits for `y` or `exit` (case-insensitive). Uncommitted changes do not block: they are listed in step 1 and committed together with the version bump in step 5, where you type the commit message. The bump step asks for `major`, `minor` or `fix` (no default) and bumps the `pyproject.toml` version, which always equals the last release (only `release.sh` changes it). Tags follow `release/X.Y.Z`. Tokens go in `.env.release` (git-ignored):
+`release.sh` asks nothing and never changes the version, commits, tags or pushes. It refuses a dirty tree, a branch other than `main`, a `main` behind `origin`, and a version that is not newer than PyPI's or already published; if the publish fails, run it again. After publishing, tag the commit `Release-<YYYYMMDD>-<NNN>` (annotated, message `yjcli <x.y.z>`) and push `main` with the tag. The full steps, including how to pick the version, are in `CLAUDE.md` ("Releasing"). The token goes in `.env.release` (git-ignored):
 
 ```bash
 UV_PUBLISH_TOKEN=pypi-...       # required
-GITHUB_TOKEN=github_pat_...     # optional, used only for git push
 ```
